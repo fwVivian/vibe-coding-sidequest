@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vibe coding 时候干什么</title>
+  <style>
+    :root {
+      --paper: #fff7e8;
+      --paper-deep: #f9e3bd;
+      --ink: #3d2b20;
+      --muted: #7b6250;
+      --line: #493327;
+      --sun: #f9b65d;
+      --rose: #f47f68;
+      --leaf: #77a874;
+      --sky: #7db9bd;
+      --cream: #fffaf0;
+      --shadow: rgba(91, 54, 31, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: "Comic Sans MS", "Marker Felt", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(249, 182, 93, 0.22), transparent 30%),
+        radial-gradient(circle at 88% 16%, rgba(244, 127, 104, 0.18), transparent 28%),
+        linear-gradient(145deg, #fff9ea 0%, #ffe3bd 100%);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 42px;
+    }
+
+    header {
+      position: relative;
+      text-align: center;
+      padding: 18px 12px 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 7vw, 5.5rem);
+      line-height: 1.02;
+      letter-spacing: 0;
+      text-shadow: 3px 4px 0 rgba(249, 182, 93, 0.42);
+    }
+
+    .subtitle {
+      margin: 14px auto 0;
+      max-width: 780px;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.4vw, 1.28rem);
+      line-height: 1.7;
+    }
+
+    .doodle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .doodle span {
+      position: absolute;
+      display: block;
+      border: 3px solid var(--line);
+      background: var(--cream);
+      box-shadow: 4px 5px 0 var(--shadow);
+    }
+
+    .sun {
+      top: 0;
+      left: 3%;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--sun) !important;
+    }
+
+    .bean {
+      right: 5%;
+      top: 26px;
+      width: 64px;
+      height: 42px;
+      border-radius: 60% 42% 55% 45%;
+      transform: rotate(-14deg);
+      background: var(--rose) !important;
+    }
+
+    .spark {
+      left: 16%;
+      bottom: 2px;
+      width: 38px;
+      height: 38px;
+      transform: rotate(45deg);
+      background: #ffe184 !important;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: minmax(280px, 390px) 1fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 16px;
+    }
+
+    .panel,
+    .stage {
+      border: 4px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 250, 240, 0.92);
+      box-shadow: 8px 10px 0 var(--shadow);
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.35rem;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 96px;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    input {
+      width: 100%;
+      min-height: 44px;
+      border: 3px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--ink);
+      background: #fffef8;
+      outline: none;
+      box-shadow: 3px 4px 0 rgba(73, 51, 39, 0.12);
+    }
+
+    input:focus {
+      border-color: #c65b43;
+      box-shadow: 0 0 0 4px rgba(244, 127, 104, 0.18), 3px 4px 0 rgba(73, 51, 39, 0.12);
+    }
+
+    .btn {
+      min-height: 44px;
+      border: 3px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 13px;
+      color: var(--ink);
+      background: var(--sun);
+      box-shadow: 4px 5px 0 rgba(73, 51, 39, 0.2);
+      cursor: pointer;
+      transform: translateY(0);
+      transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+      box-shadow: 5px 6px 0 rgba(73, 51, 39, 0.18);
+    }
+
+    .btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 2px 0 rgba(73, 51, 39, 0.22);
+    }
+
+    .btn.secondary {
+      background: #ffe7a8;
+    }
+
+    .btn.danger {
+      min-height: 34px;
+      padding: 4px 8px;
+      background: #ffd0c4;
+      font-size: 0.9rem;
+    }
+
+    .items {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 1fr 92px 42px;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border: 3px solid var(--line);
+      border-radius: 8px;
+      background: #fff4df;
+    }
+
+    .item input {
+      min-height: 38px;
+      border-width: 2px;
+      box-shadow: none;
+    }
+
+    .hint {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(280px, 520px) minmax(230px, 1fr);
+      gap: 22px;
+      min-height: 620px;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .stage::before,
+    .stage::after {
+      content: "";
+      position: absolute;
+      border: 3px solid var(--line);
+      border-radius: 50%;
+      background: rgba(255, 225, 132, 0.35);
+      pointer-events: none;
+    }
+
+    .stage::before {
+      right: -42px;
+      top: -38px;
+      width: 142px;
+      height: 142px;
+    }
+
+    .stage::after {
+      left: -36px;
+      bottom: -46px;
+      width: 118px;
+      height: 118px;
+      background: rgba(119, 168, 116, 0.24);
+    }
+
+    .wheel-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      align-self: center;
+      padding-top: 56px;
+      min-width: 0;
+      isolation: isolate;
+    }
+
+    .pointer {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      z-index: 4;
+      width: 38px;
+      height: 48px;
+      border: 4px solid var(--line);
+      border-radius: 24px 24px 8px 8px;
+      background: var(--rose);
+      filter: drop-shadow(3px 4px 0 rgba(73, 51, 39, 0.2));
+      transform: translateX(-50%);
+    }
+
+    .pointer::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -21px;
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid var(--line);
+      transform: translateX(-50%);
+    }
+
+    .pointer::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -15px;
+      z-index: 1;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 16px solid var(--rose);
+      transform: translateX(-50%);
+    }
+
+    .wheel-canvas {
+      width: min(100%, 480px);
+      aspect-ratio: 1;
+      border: 5px solid var(--line);
+      border-radius: 50%;
+      display: block;
+      background: #fff4df;
+      box-shadow: 10px 12px 0 var(--shadow), inset 0 0 0 14px rgba(255, 250, 240, 0.7);
+      cursor: pointer;
+    }
+
+    .controls {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      align-content: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .slot {
+      position: relative;
+      height: 112px;
+      border: 4px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf5;
+      box-shadow: inset 0 8px 0 rgba(249, 182, 93, 0.24), 5px 6px 0 rgba(73, 51, 39, 0.14);
+      overflow: hidden;
+    }
+
+    .slot::before,
+    .slot::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      height: 28px;
+      pointer-events: none;
+    }
+
+    .slot::before {
+      top: 0;
+      background: linear-gradient(#fffdf5, rgba(255, 253, 245, 0));
+    }
+
+    .slot::after {
+      bottom: 0;
+      background: linear-gradient(rgba(255, 253, 245, 0), #fffdf5);
+    }
+
+    .slot-track {
+      display: grid;
+      transition: transform 420ms cubic-bezier(0.12, 0.76, 0.18, 1);
+    }
+
+    .slot-item {
+      display: grid;
+      place-items: center;
+      height: 112px;
+      padding: 0 14px;
+      font-size: clamp(1.35rem, 3vw, 2.2rem);
+      font-weight: 900;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .result {
+      min-height: 82px;
+      border: 3px dashed var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(255, 231, 168, 0.5);
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .result strong {
+      display: block;
+      color: var(--ink);
+      font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .spin-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .spin {
+      min-height: 58px;
+      background: var(--rose);
+      color: #2e1d16;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .tiny-face {
+      width: 58px;
+      height: 58px;
+      border: 4px solid var(--line);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #ffe184;
+      box-shadow: 4px 5px 0 rgba(73, 51, 39, 0.18);
+      font-size: 1.4rem;
+      font-weight: 900;
+    }
+
+    .footer-note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 920px) {
+      .board,
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .stage {
+        min-height: auto;
+      }
+
+      .controls {
+        align-content: start;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .doodle {
+        display: none;
+      }
+
+      .panel,
+      .stage {
+        border-width: 3px;
+        box-shadow: 5px 7px 0 var(--shadow);
+      }
+
+      .panel,
+      .stage {
+        padding: 14px;
+      }
+
+      .add-form,
+      .spin-row {
+        grid-template-columns: 1fr;
+      }
+
+      .item {
+        grid-template-columns: 1fr 74px 38px;
+        padding: 8px;
+      }
+
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="doodle" aria-hidden="true">
+        <span class="sun"></span>
+        <span class="bean"></span>
+        <span class="spark"></span>
+      </div>
+      <h1>vibe coding 时候干什么</h1>
+      <p class="subtitle">把想做的事情和概率丢进去，点一下转盘，让今天的代码节奏自己冒出来。</p>
+    </header>
+
+    <section class="board">
+      <aside class="panel" aria-label="转盘项目设置">
+        <h2>转盘项目</h2>
+        <form class="add-form" id="addForm">
+          <label>
+            项目
+            <input id="nameInput" type="text" maxlength="24" placeholder="比如：修 bug">
+          </label>
+          <label>
+            概率
+            <input id="weightInput" type="number" min="1" step="1" value="10">
+          </label>
+          <button class="btn" type="submit">添加</button>
+          <button class="btn secondary" type="button" id="resetBtn">重置</button>
+        </form>
+
+        <ul class="items" id="itemsList"></ul>
+        <p class="hint">概率是权重，会自动折算比例。比如 10、20、70 就是 10%、20%、70%。最多 20 个任务。</p>
+      </aside>
+
+      <section class="stage" aria-label="转盘">
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas class="wheel-canvas" id="wheelCanvas" width="960" height="960" aria-label="转盘"></canvas>
+        </div>
+
+        <div class="controls">
+          <div class="slot" aria-live="polite">
+            <div class="slot-track" id="slotTrack"></div>
+          </div>
+
+          <div class="result" id="result">
+            <strong>还没开转</strong>
+            添加几个选项，然后点转盘。
+          </div>
+
+          <div class="spin-row">
+            <button class="btn spin" id="spinBtn" type="button">点击转盘</button>
+            <div class="tiny-face" aria-hidden="true">:)</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <p class="footer-note">纯 HTML / CSS / JS，数据会保存在这个浏览器的 localStorage。</p>
+  </main>
+
+  <script>
+    const maxItems = 20;
+    const colors = [
+      "#f9b65d", "#f47f68", "#77a874", "#7db9bd", "#ffe184",
+      "#e98f5e", "#9ccf8e", "#f7c6a3", "#c6d68f", "#ef9fb3",
+      "#89a7d6", "#d7b16d", "#8ec7a6", "#f2a65a", "#b7a0d8",
+      "#e3c66f", "#78b6a8", "#f48f89", "#a6c86f", "#d99b73"
+    ];
+    const defaults = [
+      { name: "修一个小 bug", weight: 25 },
+      { name: "重构一块旧代码", weight: 15 },
+      { name: "写测试", weight: 15 },
+      { name: "补文档", weight: 10 },
+      { name: "做个新功能", weight: 20 },
+      { name: "喝水发呆五分钟", weight: 15 }
+    ];
+
+    const state = {
+      items: loadItems(),
+      angle: 0,
+      spinning: false,
+      slotTimer: null,
+      spinFrame: null
+    };
+
+    const wheelCanvas = document.getElementById("wheelCanvas");
+    const wheelCtx = wheelCanvas.getContext("2d");
+    const slotTrack = document.getElementById("slotTrack");
+    const result = document.getElementById("result");
+    const itemsList = document.getElementById("itemsList");
+    const spinBtn = document.getElementById("spinBtn");
+    const addForm = document.getElementById("addForm");
+    const resetBtn = document.getElementById("resetBtn");
+    const nameInput = document.getElementById("nameInput");
+    const weightInput = document.getElementById("weightInput");
+
+    function loadItems() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("vibeWheelItems") || "null");
+        if (Array.isArray(saved) && saved.length) {
+          return saved
+            .map((item) => ({
+              name: String(item.name || "").trim(),
+              weight: Math.max(1, Number(item.weight) || 1)
+            }))
+            .filter((item) => item.name)
+            .slice(0, maxItems);
+        }
+      } catch (error) {
+        console.warn("读取本地转盘数据失败", error);
+      }
+      return defaults.slice();
+    }
+
+    function saveItems() {
+      if (state.items.length > maxItems) {
+        state.items = state.items.slice(0, maxItems);
+      }
+      localStorage.setItem("vibeWheelItems", JSON.stringify(state.items));
+    }
+
+    function totalWeight() {
+      return state.items.reduce((sum, item) => sum + Math.max(1, Number(item.weight) || 1), 0);
+    }
+
+    function pickWeighted() {
+      const total = totalWeight();
+      let cursor = Math.random() * total;
+      for (const item of state.items) {
+        cursor -= Math.max(1, Number(item.weight) || 1);
+        if (cursor <= 0) return item;
+      }
+      return state.items[state.items.length - 1];
+    }
+
+    function getSegments() {
+      const total = totalWeight() || 1;
+      let start = 0;
+      return state.items.map((item, index) => {
+        const degrees = (Math.max(1, Number(item.weight) || 1) / total) * Math.PI * 2;
+        const segment = {
+          item,
+          color: colors[index % colors.length],
+          start,
+          end: start + degrees,
+          center: start + degrees / 2
+        };
+        start += degrees;
+        return segment;
+      });
+    }
+
+    function renderWheel() {
+      const segments = getSegments();
+      const size = wheelCanvas.width;
+      const center = size / 2;
+      const outerRadius = center - 18;
+      const hubRadius = size * 0.135;
+      const labelRadius = size * 0.34;
+      const labelMaxWidth = size * 0.25;
+      const rotation = state.angle;
+
+      wheelCtx.clearRect(0, 0, size, size);
+      wheelCtx.save();
+      wheelCtx.translate(center, center);
+      wheelCtx.rotate(rotation - Math.PI / 2);
+
+      for (const segment of segments) {
+        wheelCtx.beginPath();
+        wheelCtx.moveTo(0, 0);
+        wheelCtx.arc(0, 0, outerRadius, segment.start, segment.end);
+        wheelCtx.closePath();
+        wheelCtx.fillStyle = segment.color;
+        wheelCtx.fill();
+      }
+
+      wheelCtx.beginPath();
+      wheelCtx.arc(0, 0, outerRadius - 26, 0, Math.PI * 2);
+      wheelCtx.strokeStyle = "rgba(255, 250, 240, 0.62)";
+      wheelCtx.lineWidth = 52;
+      wheelCtx.stroke();
+
+      for (const segment of segments) {
+        if (segment.end - segment.start >= 0.11) {
+          drawWheelLabel(segment, labelRadius, labelMaxWidth);
+        }
+      }
+
+      wheelCtx.restore();
+
+      wheelCtx.beginPath();
+      wheelCtx.arc(center, center, outerRadius, 0, Math.PI * 2);
+      wheelCtx.strokeStyle = "#493327";
+      wheelCtx.lineWidth = 10;
+      wheelCtx.stroke();
+
+      drawHub(center, hubRadius);
+    }
+
+    function drawHub(center, radius) {
+      wheelCtx.save();
+      wheelCtx.beginPath();
+      wheelCtx.arc(center, center, radius, 0, Math.PI * 2);
+      wheelCtx.fillStyle = "#fffaf0";
+      wheelCtx.fill();
+      wheelCtx.strokeStyle = "#493327";
+      wheelCtx.lineWidth = 10;
+      wheelCtx.stroke();
+
+      wheelCtx.fillStyle = "#3d2b20";
+      wheelCtx.textAlign = "center";
+      wheelCtx.textBaseline = "middle";
+      wheelCtx.font = "900 34px Comic Sans MS, Segoe UI, sans-serif";
+      wheelCtx.fillText("vibe", center, center - 16);
+      wheelCtx.fillText("spin", center, center + 24);
+      wheelCtx.restore();
+    }
+
+    function drawWheelLabel(segment, radius, maxWidth) {
+      const angle = segment.center;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+
+      wheelCtx.save();
+      wheelCtx.translate(x, y);
+      wheelCtx.rotate(-state.angle + Math.PI / 2);
+      let fontSize = 34;
+      wheelCtx.font = `800 ${fontSize}px Comic Sans MS, Segoe UI, sans-serif`;
+      let lines = wrapText(segment.item.name, maxWidth);
+      while (lines.length > 3 && fontSize > 22) {
+        fontSize -= 2;
+        wheelCtx.font = `800 ${fontSize}px Comic Sans MS, Segoe UI, sans-serif`;
+        lines = wrapText(segment.item.name, maxWidth);
+      }
+      const lineHeight = fontSize + 4;
+      const firstLineY = -((lines.length - 1) * lineHeight) / 2;
+      wheelCtx.textAlign = "center";
+      wheelCtx.textBaseline = "middle";
+      drawLabelPlate(lines, maxWidth, lineHeight);
+
+      lines.forEach((line, index) => {
+        const y = firstLineY + index * lineHeight;
+        wheelCtx.fillStyle = "#3d2b20";
+        wheelCtx.shadowColor = "rgba(255, 255, 255, 0.72)";
+        wheelCtx.shadowBlur = 0;
+        wheelCtx.shadowOffsetX = 1.6;
+        wheelCtx.shadowOffsetY = 1.6;
+        wheelCtx.fillText(line, 0, y, maxWidth);
+      });
+      wheelCtx.shadowColor = "transparent";
+      wheelCtx.shadowBlur = 0;
+      wheelCtx.shadowOffsetX = 0;
+      wheelCtx.shadowOffsetY = 0;
+      wheelCtx.restore();
+    }
+
+    function drawLabelPlate(lines, maxWidth, lineHeight) {
+      const textWidth = Math.min(maxWidth, Math.max(...lines.map((line) => wheelCtx.measureText(line).width)));
+      const width = textWidth + 22;
+      const height = lines.length * lineHeight + 10;
+      const x = -width / 2;
+      const y = -height / 2;
+      const radius = 9;
+
+      wheelCtx.beginPath();
+      wheelCtx.moveTo(x + radius, y);
+      wheelCtx.lineTo(x + width - radius, y);
+      wheelCtx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      wheelCtx.lineTo(x + width, y + height - radius);
+      wheelCtx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      wheelCtx.lineTo(x + radius, y + height);
+      wheelCtx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      wheelCtx.lineTo(x, y + radius);
+      wheelCtx.quadraticCurveTo(x, y, x + radius, y);
+      wheelCtx.closePath();
+      wheelCtx.fillStyle = "rgba(255, 250, 240, 0.46)";
+      wheelCtx.fill();
+    }
+
+    function wrapText(text, maxWidth) {
+      const clean = String(text).trim();
+      if (!clean) return [""];
+      const tokens = clean.includes(" ") ? clean.split(/(\s+)/).filter(Boolean) : Array.from(clean);
+      const lines = [];
+      let line = "";
+
+      for (const token of tokens) {
+        const candidate = line ? line + token : token;
+        if (wheelCtx.measureText(candidate).width <= maxWidth || !line) {
+          line = candidate;
+          continue;
+        }
+
+        lines.push(line.trim());
+        line = token.trim();
+      }
+
+      if (line) lines.push(line.trim());
+      return lines;
+    }
+
+    function renderItems() {
+      itemsList.innerHTML = "";
+      const total = totalWeight() || 1;
+      const limitReached = state.items.length >= maxItems;
+      nameInput.disabled = limitReached;
+      weightInput.disabled = limitReached;
+      addForm.querySelector("button[type='submit']").disabled = limitReached;
+
+      state.items.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.className = "item";
+
+        const name = document.createElement("input");
+        name.type = "text";
+        name.maxLength = 24;
+        name.value = item.name;
+        name.setAttribute("aria-label", "项目名称");
+        name.addEventListener("input", () => {
+          state.items[index].name = name.value.trim() || "未命名";
+          saveItems();
+          renderWheel();
+          renderSlot();
+        });
+
+        const weight = document.createElement("input");
+        weight.type = "number";
+        weight.min = "1";
+        weight.step = "1";
+        weight.value = item.weight;
+        weight.title = `${((item.weight / total) * 100).toFixed(1)}%`;
+        weight.setAttribute("aria-label", "概率权重");
+        weight.addEventListener("input", () => {
+          state.items[index].weight = Math.max(1, Number(weight.value) || 1);
+          saveItems();
+          renderAll();
+        });
+
+        const remove = document.createElement("button");
+        remove.className = "btn danger";
+        remove.type = "button";
+        remove.textContent = "x";
+        remove.title = "删除";
+        remove.addEventListener("click", () => {
+          if (state.items.length <= 2) {
+            result.innerHTML = "<strong>至少留两个选项</strong>转盘需要一点选择困难。";
+            return;
+          }
+          state.items.splice(index, 1);
+          saveItems();
+          renderAll();
+        });
+
+        li.append(name, weight, remove);
+        itemsList.appendChild(li);
+      });
+    }
+
+    function renderSlot(activeName) {
+      const list = activeName
+        ? [...state.items.map((item) => item.name), activeName]
+        : state.items.map((item) => item.name);
+      slotTrack.innerHTML = "";
+      list.forEach((name) => {
+        const div = document.createElement("div");
+        div.className = "slot-item";
+        div.textContent = name;
+        slotTrack.appendChild(div);
+      });
+      const finalIndex = activeName ? list.length - 1 : 0;
+      slotTrack.style.transition = activeName ? "transform 520ms cubic-bezier(0.12, 0.76, 0.18, 1)" : "none";
+      slotTrack.style.transform = `translateY(${-112 * finalIndex}px)`;
+    }
+
+    function renderAll() {
+      renderItems();
+      renderWheel();
+      renderSlot();
+    }
+
+    function easeOutQuint(t) {
+      return 1 - Math.pow(1 - t, 5);
+    }
+
+    function animateWheel(targetAngle, done) {
+      const startAngle = state.angle;
+      const distance = targetAngle - startAngle;
+      const duration = 4200;
+      const startedAt = performance.now();
+      cancelAnimationFrame(state.spinFrame);
+
+      function frame(now) {
+        const progress = Math.min(1, (now - startedAt) / duration);
+        state.angle = startAngle + distance * easeOutQuint(progress);
+        renderWheel();
+
+        if (progress < 1) {
+          state.spinFrame = requestAnimationFrame(frame);
+          return;
+        }
+
+        state.angle = targetAngle;
+        renderWheel();
+        done();
+      }
+
+      state.spinFrame = requestAnimationFrame(frame);
+    }
+
+    function setSpinning(on) {
+      state.spinning = on;
+      spinBtn.disabled = on;
+      spinBtn.textContent = on ? "转盘转动中" : "点击转盘";
+    }
+
+    function startSlotAnimation() {
+      let index = 0;
+      clearInterval(state.slotTimer);
+      slotTrack.style.transition = "none";
+      state.slotTimer = setInterval(() => {
+        if (!state.items.length) return;
+        slotTrack.innerHTML = "";
+        for (let i = 0; i < 3; i += 1) {
+          const div = document.createElement("div");
+          div.className = "slot-item";
+          div.textContent = state.items[(index + i) % state.items.length].name;
+          slotTrack.appendChild(div);
+        }
+        slotTrack.style.transform = "translateY(-112px)";
+        index = (index + 1) % state.items.length;
+      }, 86);
+    }
+
+    function stopSlotAnimation(winner) {
+      clearInterval(state.slotTimer);
+      state.slotTimer = null;
+      renderSlot(winner.name);
+    }
+
+    function spin() {
+      if (state.spinning || state.items.length < 2) return;
+      const winner = pickWeighted();
+      const segment = getSegments().find((part) => part.item === winner);
+      const center = segment ? segment.center : 0;
+      const segmentSize = segment ? segment.end - segment.start : Math.PI * 2;
+      const fullTurns = 6 + Math.floor(Math.random() * 3);
+      const jitter = (Math.random() - 0.5) * Math.min(0.28, segmentSize * 0.45);
+      const targetAtPointer = 0;
+      const currentNormalized = ((state.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const desired = targetAtPointer - center - jitter;
+      const delta = ((desired - currentNormalized) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const targetAngle = state.angle + fullTurns * Math.PI * 2 + delta;
+
+      setSpinning(true);
+      startSlotAnimation();
+      result.innerHTML = "<strong>正在抽取</strong>让今天的 vibe 跑一会儿。";
+
+      animateWheel(targetAngle, () => {
+        stopSlotAnimation(winner);
+        result.innerHTML = `<strong>${escapeHtml(winner.name)}</strong>概率权重：${winner.weight}，这就是现在要做的事。`;
+        setSpinning(false);
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    addForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (state.items.length >= maxItems) {
+        result.innerHTML = `<strong>最多 ${maxItems} 个任务</strong>先删除一个旧任务，再添加新的。`;
+        return;
+      }
+      const name = nameInput.value.trim();
+      const weight = Math.max(1, Number(weightInput.value) || 1);
+      if (!name) {
+        nameInput.focus();
+        return;
+      }
+      state.items.push({ name, weight });
+      nameInput.value = "";
+      weightInput.value = "10";
+      saveItems();
+      renderAll();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      state.items = defaults.slice();
+      state.angle = 0;
+      cancelAnimationFrame(state.spinFrame);
+      saveItems();
+      renderAll();
+      result.innerHTML = "<strong>已重置</strong>可以继续改项目和概率。";
+    });
+
+    spinBtn.addEventListener("click", spin);
+    wheelCanvas.addEventListener("click", spin);
+
+    renderAll();
+  </script>
+</body>
+</html>
